@@ -1,78 +1,51 @@
 # TurbRestoreNet
 
-### Infrared Turbulence Restoration via Diffeomorphic Stationary Velocity Fields
+### Physics-Guided Infrared Turbulence Restoration with Diffeomorphic Stationary Velocity Field Modeling
 
-[Paper]() | [Project Page]()
+**Jianjun He, Xiao Zhang, Guorong Zhang, Bin Luo, and Tao Sun**
 
-> **Note:** Code and pre-trained models will be released upon paper acceptance. Stay tuned!
+> **Status:** Under review at *IEEE Transactions on Geoscience and Remote Sensing* (Manuscript ID: TGRS-2026-07748).  
+> Upon acceptance, we will publicly release the source code, the **TurbIR-1.7K** dataset and predefined splits, model weights (evaluated checkpoints), training configurations, environment requirements, and evaluation scripts / baseline adapters in this repository.
 
 ---
 
 ## Overview
 
-**TurbRestoreNet** is a physics-informed framework for infrared atmospheric turbulence image restoration. Instead of relying on implicit end-to-end regression, our method explicitly decouples the degradation into three stages:
+**TurbRestoreNet** is a physics-guided decoupling framework for multi-frame infrared atmospheric turbulence restoration:
 
-1. **Radiometric Deblurring** -- Restormer-based encoder suppresses thermal noise and turbulence-induced blur
-2. **Diffeomorphic Geometric Correction** -- Physics-Guided Geometric Transform Layer (PGTL) estimates a Stationary Velocity Field (SVF) in the Lie algebra and integrates it via scaling-and-squaring to produce topology-preserving displacement fields
-3. **Residual Refinement** -- Multi-scale feature warping and residual decoder recover fine-grained textures
-
-The SVF formulation mathematically guarantees that the estimated deformation is continuous, invertible, and strictly fold-free.
-
-<p align="center">
-  <img src="assets/architecture.png" width="90%">
-</p>
+1. **Radiometric Restoration (S1)** — A Restormer-based multi-frame encoder suppresses spatially varying blur and sensor-dependent noise while retaining geometric cues.
+2. **SVF-Based Diffeomorphic Geometric Correction (S2 / PGTL)** — The Physics-Guided Geometric Transform Layer estimates a Stationary Velocity Field (SVF) and integrates its negation via scaling-and-squaring to align multiscale features.
+3. **Residual Refinement (S3)** — A multiscale decoder compensates for interpolation and remaining reconstruction errors.
 
 ## TurbIR-1.7K Dataset
 
-We construct **TurbIR-1.7K**, a large-scale physics-informed infrared turbulence benchmark containing 1,698 scenes with paired degradation data. The simulation pipeline features:
+**TurbIR-1.7K** contains **1,698** clean infrared sequences (30 frames per sequence at $192 \times 256$) with paired physics-guided degradations (1,358 training / 169 validation / 171 test sequences), combining path-dominated stochastic deformation statistics, dimensionless thermal-proxy scene modulation, SVF-based diffeomorphic warping, spatially variant blur, scintillation, and signal-dependent sensor noise.
 
-- SVF-based diffeomorphic geometric warping
-- Thermal-aware turbulence strength modulation
-- Spatially variant blur and signal-adaptive noise
+## Main Benchmark Results
 
-The dataset will be made available upon publication.
+Restoration performance on **TurbIR-1.7K** (171 scenes, 4,446 targets) and scene-disjoint **Real62** from FLIR-IVSR (62 scenes, 372 targets, evaluated without real-data fine-tuning):
 
-## Main Results
+| Method | Frames | Syn PSNR (dB) | Syn SSIM | Syn LPIPS | Real62 PSNR (dB) | Real62 SSIM | Real62 LPIPS |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Restormer | 5 | 34.38 | 0.9397 | 0.1665 | 36.99 | 0.9642 | 0.0785 |
+| DATUM | 5 | 34.45 | 0.9384 | 0.1707 | 36.84 | 0.9619 | 0.0773 |
+| TMT | 5 | 33.58 | 0.9299 | 0.1997 | 36.17 | 0.9594 | 0.0896 |
+| MambaTM | 5 | 33.05 | 0.9240 | 0.2361 | 34.90 | 0.9457 | 0.1758 |
+| DparNet | 15 | 32.94 | 0.9202 | **0.1523** | 34.51 | 0.9436 | 0.1070 |
+| TurbNet | 1 | 32.60 | 0.9121 | 0.2203 | 35.21 | 0.9437 | 0.1192 |
+| HATIR | 6 | 31.11 | 0.8871 | 0.2269 | 35.25 | 0.9469 | 0.0684 |
+| **TurbRestoreNet (Ours)** | 5 | **34.71** | **0.9428** | 0.1544 | **37.75** | **0.9694** | **0.0505** |
 
-### Quantitative Comparison
+## Planned Release Checklist
 
-| Method | Frames | FPS | PSNR (Syn) | SSIM (Syn) | PSNR (Real) | SSIM (Real) |
-|--------|--------|-----|------------|------------|-------------|-------------|
-| **Ours** | 5 | 19.5 | **34.71** | **0.9450** | **37.98** | **0.9700** |
-| DATUM | 5 | 9.3 | 34.43 | 0.9382 | 37.12 | 0.9626 |
-| Restormer | 1 | 34.7 | 34.37 | 0.9395 | 37.21 | 0.9651 |
-| TMT | 5 | 0.8 | 33.56 | 0.9296 | 36.41 | 0.9600 |
-| MambaTM | 5 | 47.5 | 33.04 | 0.9237 | 35.16 | 0.9467 |
-
-- **Synthetic**: Evaluated on TurbIR-1.7K test set (171 scenes)
-- **Real**: Zero-shot transfer to FLIR-IVSR benchmark (no fine-tuning)
-
-### Topology Preservation
-
-Across 4,446 test samples (218M pixels): **zero** fold-over pixels detected, 100% topology-preservation rate.
-
-## Getting Started
-
-```
-# Coming soon
-```
-
-## Citation
-
-If you find this work useful, please consider citing:
-
-```bibtex
-@article{he2026turbrestorenet,
-  title={Infrared Turbulence Restoration via Diffeomorphic Stationary Velocity Fields},
-  author={He, Jianjun and Zhang, Xiao and Zhang, Guorong and Sun, Tao},
-  journal={IEEE Transactions on Geoscience and Remote Sensing},
-  year={2026}
-}
-```
+- [ ] Training and inference code for TurbRestoreNet and the path-dominated, scene-conditioned simulator
+- [ ] Predefined train / validation / test splits and download instructions for **TurbIR-1.7K**
+- [ ] Model checkpoints for the reported results
+- [ ] Evaluation scripts and baseline adapters (including Real62 and downstream detection evaluation)
 
 ## Acknowledgement
 
-This work was supported by the National Natural Science Foundation of China.
+This work was supported by the National Key Research and Development Program of China under Grant 2020YFF0304902.
 
 ## License
 
